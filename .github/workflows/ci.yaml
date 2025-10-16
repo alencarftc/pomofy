@@ -1,0 +1,25 @@
+name: "CI Pipeline"
+
+on: [pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependecy-path: "**/pnpm-lock.yaml"
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies with pnpm
+        run: pnpm install --ignore-workspace --frozen-lockfile
+      - name: Run build
+        run: pnpm build
